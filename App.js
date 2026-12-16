@@ -37,9 +37,12 @@ export default function App() {
   };
   const toggle = (id) => setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
   const remove = (id) => setTasks((ts) => ts.filter((t) => t.id !== id));
+  // A copy keeps the task's details and goes right below it. iPhone apps name copies
+  // "Copy of …" (Files, Notes), so the iPhone follows that; Android keeps "… (copy)".
   const duplicate = (task) => setTasks((ts) => {
     const i = ts.findIndex((t) => t.id === task.id);
-    const copy = { id: String(Date.now()), title: `${task.title} (copy)`, done: false };
+    const title = Platform.OS === 'ios' ? `Copy of ${task.title}` : `${task.title} (copy)`;
+    const copy = { ...task, id: String(Date.now()), title, done: false };
     return [...ts.slice(0, i + 1), copy, ...ts.slice(i + 1)];
   });
   const refresh = () => {
